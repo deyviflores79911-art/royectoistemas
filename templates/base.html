@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOBILESTORE - {% block title %}{% endblock %}</title>
+    <!-- Modern Font: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap and Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --sidebar-bg: #111827;
+            --sidebar-item-hover: #1f2937;
+            --sidebar-text: #9ca3af;
+            --sidebar-text-active: #ffffff;
+            --main-bg: #f9fafb;
+            --card-bg: #ffffff;
+            --border-color: #e5e7eb;
+            --accent-red: #ef4444;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            
+            /* Inyectar color de marca en Bootstrap */
+            --bs-primary: #6366f1;
+            --bs-primary-rgb: 99, 102, 241;
+            --bs-success-rgb: 16, 185, 129;
+            --bs-danger-rgb: 239, 68, 68;
+            --bs-warning-rgb: 245, 158, 11;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--main-bg);
+            margin: 0;
+            overflow-x: hidden;
+            width: 100%;
+            color: #111827;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- Global Color Harmonization --- */
+        .btn-primary { 
+            background-color: var(--primary); 
+            border-color: var(--primary); 
+        }
+        .btn-primary:hover { 
+            background-color: var(--primary-hover); 
+            border-color: var(--primary-hover); 
+        }
+        
+        /* Asegurar que el color principal se aplique sin romper opacidades */
+        .text-primary { color: var(--primary) !important; }
+        .border-primary { border-color: var(--primary) !important; }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1) !important;
+        }
+
+        .wrapper {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        main {
+            flex-grow: 1;
+            min-width: 0; /* Important for flex children to shrink */
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            color: white;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-right: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .sidebar-header {
+            padding: 32px 24px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--sidebar-text);
+            display: flex;
+            align-items: center;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0 12px;
+            margin: 0;
+            flex-grow: 1;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 4px;
+        }
+
+        .sidebar-menu li a {
+            color: var(--sidebar-text);
+            text-decoration: none;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: 0.2s all;
+        }
+
+        .sidebar-menu li a i {
+            width: 20px;
+            margin-right: 12px;
+            font-size: 1.1rem;
+            text-align: center;
+            opacity: 0.7;
+        }
+
+        .sidebar-menu li a:hover {
+            background-color: var(--sidebar-item-hover);
+            color: var(--sidebar-text-active);
+        }
+
+        .sidebar-menu li.active a {
+            color: var(--sidebar-text-active);
+            background-color: var(--sidebar-item-hover);
+        }
+
+        .sidebar-menu li.active a i {
+            color: var(--primary);
+            opacity: 1;
+        }
+
+        .badge-count {
+            background-color: var(--primary);
+            color: white;
+            font-size: 0.7rem;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: auto;
+            font-weight: 800;
+        }
+
+        .badge-grey {
+            background-color: #374151;
+            color: #9ca3af;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-left: auto;
+            font-weight: 600;
+        }
+
+        /* Top Header Styling */
+        .header {
+            background-color: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+            height: 80px;
+            padding: 0 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand-section h1 {
+            font-size: 1.25rem;
+            font-weight: 900;
+            margin: 0;
+            color: #111827;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-section span {
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: block;
+            margin-top: -2px;
+            text-transform: uppercase;
+        }
+
+        .search-bar {
+            position: relative;
+            width: 380px;
+        }
+
+        .search-bar input {
+            background-color: #f3f4f6;
+            border: 1px solid transparent;
+            padding: 10px 15px 10px 42px;
+            border-radius: 12px;
+            width: 100%;
+            font-size: 16px; /* Prevent iOS zoom on focus */
+            font-weight: 500;
+            transition: 0.2s all;
+        }
+
+        .search-bar input:focus {
+            background-color: #fff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+            outline: none;
+        }
+
+        .search-bar i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            font-size: 0.9rem;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 12px;
+            border-radius: 12px;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+
+        .user-profile:hover {
+            background-color: #f3f4f6;
+        }
+
+        .menu-toggle {
+            display: none;
+            font-size: 1.25rem;
+            color: #111827;
+            cursor: pointer;
+            margin-right: 16px;
+            width: 40px;
+            height: 40px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            transition: 0.2s;
+        }
+
+        .menu-toggle:hover {
+            background-color: #f3f4f6;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            background-color: var(--primary);
+            color: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.8rem;
+            box-shadow: 0 2px 4px rgba(99, 102, 241, 0.2);
+        }
+
+        .user-name {
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: #374151;
+        }
+
+        /* Main Content Container */
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            overflow-y: auto;
+            overflow-x: hidden; /* Prevent horizontal scroll in content */
+            animation: fadeIn 0.4s ease-out;
+            width: 100%;
+            min-width: 0;
+        }
+
+        /* Responsive Utilities */
+        .page-header-responsive {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .btn-responsive {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive Mobile Sidebar */
+        @media (max-width: 992px) {
+            .sidebar {
+                position: fixed;
+                left: -280px;
+                height: 100vh;
+                z-index: 2000;
+                box-shadow: 20px 0 50px rgba(0,0,0,0.1);
+            }
+            .sidebar.mobile-show {
+                left: 0;
+            }
+            .header { 
+                padding: 0 20px;
+                height: 70px;
+                width: 100%;
+                overflow: hidden;
+            }
+            .menu-toggle {
+                display: flex;
+            }
+            .bottom-nav {
+                display: flex;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                height: 70px;
+                background: rgba(255, 255, 255, 0.8);
+                backdrop-filter: blur(12px);
+                border-top: 1px solid var(--border-color);
+                z-index: 1400;
+                justify-content: space-around;
+                align-items: center;
+                padding-bottom: env(safe-area-inset-bottom);
+            }
+            .nav-item {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                text-decoration: none;
+                color: var(--sidebar-text);
+                font-size: 0.65rem;
+                font-weight: 700;
+                gap: 4px;
+                transition: 0.2s;
+            }
+            .nav-item i {
+                font-size: 1.25rem;
+            }
+            .nav-item.active {
+                color: var(--primary);
+            }
+            .search-bar { 
+                display: none; /* Hide search on mobile header to save space */
+            }
+            .main-content {
+                padding: 10px; /* Further reduced for extreme mobile */
+                padding-bottom: 110px;
+                width: 100%;
+                overflow-x: hidden;
+            }
+            .page-header-responsive {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: left;
+                gap: 16px;
+                margin-bottom: 24px;
+            }
+            .btn-responsive {
+                width: 100%;
+                white-space: normal; /* Allow text to wrap if necessary */
+                text-align: center;
+            }
+            .sidebar-overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.4);
+                backdrop-filter: blur(4px);
+                z-index: 1500;
+                animation: fadeInOverlay 0.3s ease;
+            }
+            .sidebar-overlay.active {
+                display: block;
+            }
+        }
+
+        @media (min-width: 993px) {
+            .bottom-nav {
+                display: none;
+            }
+        }
+
+        @keyframes fadeInOverlay {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <!-- Sidebar -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-times me-3 d-lg-none" style="cursor:pointer;" onclick="toggleSidebar()"></i>
+                SISTEMA
+            </div>
+            <ul class="sidebar-menu">
+                <!-- NAVEGACIÓN: LLEVA AL CATÁLOGO DE PRODUCTOS (INICIO) -->
+                <li class="{% if request.resolver_match.url_name == 'lista_celulares' or request.resolver_match.url_name == 'inicio' %}active{% endif %}">
+                    <a href="{% url 'inicio' %}">
+                        <i class="fas fa-mobile-alt"></i> Celulares
+                    </a>
+                </li>
+                
+                {% if user.is_superuser or user.rol == 'Administrador' %}
+                <!-- GESTIÓN: SOLO VISIBLE PARA ADMINISTRADORES. LLEVA A LA LISTA DE USUARIOS -->
+                <li class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                    <a href="{% url 'home' %}">
+                        <i class="fas fa-users-cog"></i> Gestión de Usuarios
+                    </a>
+                </li>
+                {% endif %}
+
+                {% if user.is_superuser or user.rol == 'Administrador' %}
+                <!-- PANEL DE VENTAS: LISTADO HISTÓRICO DE FACTURAS -->
+                <li class="{% if request.resolver_match.url_name == 'reporte_ventas' %}active{% endif %}">
+                    <a href="{% url 'reporte_ventas' %}">
+                        <i class="fas fa-cash-register"></i> Panel de Ventas
+                    </a>
+                </li>
+                <!-- GESTIÓN DE PAGOS: LISTADO DE PAGOS POR QR QUE REQUIEREN REVISIÓN -->
+                <li class="{% if request.resolver_match.url_name == 'pagos_pendientes' %}active{% endif %}">
+                    <a href="{% url 'pagos_pendientes' %}">
+                        <i class="fas fa-money-check-alt"></i> Pagos pendientes
+                        {% if pendientes_count > 0 %}
+                        <span class="badge-count bg-warning text-dark">{{ pendientes_count }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+                <!-- INVENTARIO: VISTA RÁPIDA DE STOCK Y ALERTAS -->
+                <li class="{% if request.resolver_match.url_name == 'lista_inventario' %}active{% endif %}">
+                    <a href="{% url 'lista_inventario' %}">
+                        <i class="fas fa-boxes"></i> Inventario
+                        {% if bajo_stock > 0 %}
+                        <span class="badge-count bg-danger">{{ bajo_stock }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+
+                <!-- MÓDULO DE PROVEEDORES -->
+                <li class="sidebar-header mt-3" style="padding: 12px 24px; font-size: 0.65rem; opacity: 0.5;">PROVEEDORES Y COMPRAS</li>
+                
+                <li class="{% if 'proveedor' in request.path and 'compras' not in request.path and 'reclamos' not in request.path %}active{% endif %}">
+                    <a href="{% url 'lista_proveedores' %}">
+                        <i class="fas fa-truck"></i> Proveedores
+                    </a>
+                </li>
+                <li class="{% if 'compras' in request.path %}active{% endif %}">
+                    <a href="{% url 'lista_compras' %}">
+                        <i class="fas fa-file-invoice-dollar"></i> Aprovisionamiento
+                    </a>
+                </li>
+                <li class="{% if 'reclamos' in request.path %}active{% endif %}">
+                    <a href="{% url 'lista_reclamos' %}">
+                        <i class="fas fa-exclamation-triangle"></i> Reclamos
+                    </a>
+                </li>
+                {% endif %}
+
+                <!-- CARRITO: ACCESO AL RESUMEN DE COMPRA ACTUAL -->
+                <li class="{% if request.resolver_match.url_name == 'ver_carrito' %}active{% endif %}">
+                    <a href="{% url 'ver_carrito' %}">
+                        <i class="fas fa-shopping-cart"></i> Carrito
+                        <span id="cart-badge-count" class="badge-count" {% if cart_count == 0 %}style="display: none;"{% endif %}>{{ cart_count }}</span>
+                    </a>
+                </li>
+
+
+                {% if user.is_authenticated %}
+                <li style="margin-top: auto; border-top: 1px solid rgba(255,255,255,0.05);">
+                    <form action="{% url 'logout' %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" style="background:none; border:none; color:var(--sidebar-text); padding: 14px 24px; text-align:left; width:100%;">
+                            <i class="fas fa-sign-out-alt"></i> Salir
+                        </button>
+                    </form>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+
+        <!-- Container -->
+        <main>
+            <!-- Top Header -->
+            <header class="header">
+                <div class="d-flex align-items-center">
+                    <div class="menu-toggle" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </div>
+                    <div class="brand-section">
+                        <h1>MOBILESTORE</h1>
+                        <span>BY TECNOCODE</span>
+                    </div>
+                </div>
+
+                <form action="{% url 'inicio' %}" method="get" class="search-bar m-0">
+                    <i class="fas fa-search"></i>
+                    <input type="text" name="q" placeholder="Buscar productos..." value="{% if request.resolver_match.url_name == 'inicio' or request.resolver_match.url_name == 'lista_celulares' %}{{ request.GET.q|default:'' }}{% endif %}">
+                </form>
+
+                <div class="user-profile">
+                    {% if user.is_authenticated %}
+                    <div class="avatar">{{ user.username.0|upper }}</div>
+                    <span class="user-name">{{ user.username|capfirst }}</span>
+                    {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-sm btn-dark px-4 rounded-pill">Entrar</a>
+                    {% endif %}
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="main-content">
+                {% if messages %}
+                <div class="messages mb-4 px-2">
+                    {% for message in messages %}
+                    <div class="alert alert-dismissible fade show rounded-4 border-0 shadow-sm animate__animated animate__fadeInDown" role="alert" 
+                         style="background: white; border-left: 5px solid {% if message.tags == 'success' %}var(--success){% elif message.tags == 'error' %}var(--accent-red){% elif message.tags == 'warning' %}var(--warning){% else %}var(--info){% endif %} !important; border: 1px solid var(--border-color); padding: 1.25rem 1rem;">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="background: {% if message.tags == 'success' %}var(--success){% elif message.tags == 'error' %}var(--accent-red){% elif message.tags == 'warning' %}var(--warning){% else %}var(--info){% endif %}; opacity: 0.1; width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; position: absolute; left: 16px;"></div>
+                            <div style="margin-left: 52px;">
+                                <div class="fw-bold" style="color: {% if message.tags == 'success' %}var(--success){% elif message.tags == 'error' %}var(--accent-red){% elif message.tags == 'warning' %}var(--warning){% else %}var(--info){% endif %}; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1.5px; line-height: 1;">
+                                    {% if message.tags == 'error' %}ERROR{% elif message.tags == 'success' %}ÉXITO{% elif message.tags == 'warning' %}AVISO{% else %}INFO{% endif %}
+                                </div>
+                                <div class="fw-bold text-dark mt-1" style="font-size: 0.95rem; line-height: 1.2;">{{ message }}</div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close" style="top: 50%; transform: translateY(-50%);"></button>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% block content %}
+                {% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Bottom Navigation Bar (Mobile Only) -->
+    <div class="bottom-nav">
+        <a href="{% url 'inicio' %}" class="nav-item {% if request.resolver_match.url_name == 'inicio' or request.resolver_match.url_name == 'lista_celulares' %}active{% endif %}">
+            <i class="fas fa-home"></i>
+            <span>Inicio</span>
+        </a>
+        
+        {% if user.is_superuser %}
+        <a href="{% url 'lista_inventario' %}" class="nav-item {% if request.resolver_match.url_name == 'lista_inventario' %}active{% endif %}">
+            <i class="fas fa-boxes"></i>
+            <span>Stock</span>
+        </a>
+        <a href="{% url 'reporte_ventas' %}" class="nav-item {% if request.resolver_match.url_name == 'reporte_ventas' %}active{% endif %}">
+            <i class="fas fa-chart-bar"></i>
+            <span>Ventas</span>
+        </a>
+        {% else %}
+        <a href="{% url 'ver_carrito' %}" class="nav-item {% if request.resolver_match.url_name == 'ver_carrito' %}active{% endif %}">
+            <i class="fas fa-shopping-cart"></i>
+            <span>Carrito</span>
+        </a>
+        {% endif %}
+
+        <div class="nav-item" onclick="toggleSidebar()" style="cursor: pointer;">
+            <i class="fas fa-th-large"></i>
+            <span>Más</span>
+        </div>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('mobile-show');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        }
+
+        // --- SISTEMA DE PERSISTENCIA DE FORMULARIOS (AUTOSAVE) ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentPath = window.location.pathname;
+            const forms = document.querySelectorAll('form');
+
+            forms.forEach(form => {
+                // No persistir formularios de búsqueda o logout
+                if (form.getAttribute('action') && (form.getAttribute('action').includes('logout') || form.classList.contains('search-bar'))) return;
+
+                // 1. Cargar datos guardados
+                const savedData = JSON.parse(localStorage.getItem(`form_data_${currentPath}`) || '{}');
+                Object.keys(savedData).forEach(name => {
+                    const input = form.querySelector(`[name="${name}"]`);
+                    if (input) {
+                        if (input.type === 'checkbox' || input.type === 'radio') {
+                            input.checked = savedData[name];
+                        } else {
+                            input.value = savedData[name];
+                        }
+                    }
+                });
+
+                // 2. Escuchar cambios para guardar
+                form.addEventListener('input', (e) => {
+                    const input = e.target;
+                    if (!input.name) return;
+
+                    const currentData = JSON.parse(localStorage.getItem(`form_data_${currentPath}`) || '{}');
+                    if (input.type === 'checkbox' || input.type === 'radio') {
+                        currentData[input.name] = input.checked;
+                    } else {
+                        currentData[input.name] = input.value;
+                    }
+                    localStorage.setItem(`form_data_${currentPath}`, JSON.stringify(currentData));
+                });
+
+                // 3. Limpiar al enviar con éxito
+                form.addEventListener('submit', () => {
+                    localStorage.removeItem(`form_data_${currentPath}`);
+                });
+            });
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+{% if request.user.is_authenticated and request.user.rol in 'Administrador Vendedor' or request.user.is_superuser %}
+<!-- SCRIPT DE POLLING PARA ADMIN (TIEMPO REAL) -->
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 2100;">
+  <div id="newPaymentToast" class="toast border-0 shadow-lg rounded-4" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="toast-header bg-warning text-dark border-0 rounded-top-4 p-3">
+      <i class="fas fa-bell me-2"></i>
+      <strong class="me-auto">Nuevo Pago Pendiente</strong>
+      <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+    <div class="toast-body p-3 fw-bold">
+      Se ha recibido un nuevo pago que requiere tu validación.
+      <div class="mt-2">
+        <a href="{% url 'pagos_pendientes' %}" class="btn btn-sm btn-dark rounded-pill px-3">Ver ahora</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+    const adminApiUrl = "{% url 'api_notificaciones_admin' %}";
+    let lastAdminCount = {{ pendientes_count|default:0 }};
+
+    function updateAdminBadge() {
+        fetch(adminApiUrl)
+            .then(res => res.json())
+            .then(data => {
+                const badge = document.querySelector('a[href*="pagos-pendientes"] .badge-count');
+                const link = document.querySelector('a[href*="pagos-pendientes"]');
+                
+                if (data.count > 0) {
+                    if (badge) {
+                        badge.innerText = data.count;
+                    } else if (link) {
+                        const newBadge = document.createElement('span');
+                        newBadge.className = 'badge-count bg-warning text-dark';
+                        newBadge.innerText = data.count;
+                        link.appendChild(newBadge);
+                    }
+
+                    // Si el contador aumentó, mostramos la notificación
+                    if (data.count > lastAdminCount) {
+                        const toastEl = document.getElementById('newPaymentToast');
+                        const toast = new bootstrap.Toast(toastEl);
+                        toast.show();
+                    }
+                } else if (badge) {
+                    badge.remove();
+                }
+                lastAdminCount = data.count;
+            })
+            .catch(err => console.error('Error polling admin notifications:', err));
+    }
+
+    // Consultar cada 5 segundos para una experiencia "en vivo"
+    setInterval(updateAdminBadge, 5000);
+</script>
+{% endif %}
+</body>
+</html>
